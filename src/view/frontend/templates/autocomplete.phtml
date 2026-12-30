@@ -32,8 +32,8 @@ $componentRestrictions = $block->getComponentRestrictions();
             document.getElementById("<?= $escaper->escapeJs($inputId) ?>"),
             {
                 <?php if ($componentRestrictions !== ''): ?>
-                <?php /* the restrictions are JavaScript of the widget, entered in the admin */ ?>
-                componentRestrictions: {<?= /* @noEscape */ $componentRestrictions ?>},
+                    <?php /* the restrictions are JavaScript of the widget, entered in the admin */ ?>
+                    componentRestrictions: {<?= /* @noEscape */ $componentRestrictions ?>},
                 <?php endif; ?>
                 types: ["geocode"]
             }
