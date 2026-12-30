@@ -14,6 +14,10 @@
   update for all pages, which also changed stores with other themes, is gone.
 - The API is loaded with the URL of the base module; the API key and the language are escaped.
 
+### Fixed
+
+- The autocomplete widget works without component restrictions.
+
 ### Added
 
 - The map and autocomplete templates work with a strict Content Security Policy.
