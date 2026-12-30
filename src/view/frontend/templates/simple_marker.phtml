@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+use Hyva\Theme\ViewModel\HyvaCsp;
+use Infrangible\GoogleMaps\Block\Widget\GoogleMaps\SimpleMarker;
+use Magento\Framework\Escaper;
+
+/** @var SimpleMarker $block */
+/** @var Escaper $escaper */
+/** @var HyvaCsp $hyvaCsp */
+?>
+<?php $styles = implode(' ', array_filter([$block->getWidthStyle(), $block->getHeightStyle()])); ?>
+<div id="<?= $escaper->escapeHtmlAttr($block->getMapId()) ?>" class="google-maps"
+    <?php if ($styles !== ''): ?>style="<?= $escaper->escapeHtmlAttr($styles) ?>"<?php endif; ?>></div>
+<!--suppress JSUnresolvedVariable, JSUnresolvedFunction -->
+<script>
+    document.addEventListener("google-maps-api", function () {
+        const mapCenter = {
+            lat: <?= /* @noEscape */ $block->getLatitude() ?>,
+            lng: <?= /* @noEscape */ $block->getLongitude() ?>
+        };
+        const mapConfig = {
+            center: mapCenter,
+            zoomControl: <?= /* @noEscape */ $block->getZoomControl() ?>,
+            mapTypeControl: <?= /* @noEscape */ $block->getMapTypeControl() ?>,
+            streetViewControl: <?= /* @noEscape */ $block->getStreetViewControl() ?>,
+            rotateControl: <?= /* @noEscape */ $block->getRotateControl() ?>,
+            scaleControl: <?= /* @noEscape */ $block->getScaleControl() ?>,
+            fullscreenControl: <?= /* @noEscape */ $block->getFullscreenControl() ?>
+        };
+        <?php if ($block->getZoom() !== null): ?>
+        mapConfig.zoom = <?= /* @noEscape */ $block->getZoom() ?>;
+        <?php endif; ?>
+
+        const visibilities = {
+            administrative: "<?= $escaper->escapeJs($block->getAdministrativeStyle()) ?>",
+            landscape: "<?= $escaper->escapeJs($block->getLandscapeStyle()) ?>",
+            poi: "<?= $escaper->escapeJs($block->getPOIStyle()) ?>",
+            road: "<?= $escaper->escapeJs($block->getRoadStyle()) ?>",
+            transit: "<?= $escaper->escapeJs($block->getTransitStyle()) ?>",
+            water: "<?= $escaper->escapeJs($block->getWaterStyle()) ?>"
+        };
+        mapConfig.styles = Object.keys(visibilities).map(function (featureType) {
+            return {featureType: featureType, stylers: [{visibility: visibilities[featureType]}]};
+        });
+        const map = new google.maps.Map(
+            document.getElementById("<?= $escaper->escapeJs($block->getMapId()) ?>"),
+            mapConfig
+        );
+        const markerConfig = {position: mapCenter, map};
+        <?php if ($block->getTitle() !== null): ?>
+        markerConfig.title = "<?= $escaper->escapeJs($block->getTitle()) ?>";
+        <?php endif; ?>
+        const marker = new google.maps.Marker(markerConfig);
+        <?php /* the info window is HTML of the widget, entered in the admin */ ?>
+        <?php if ($block->getInfoWindow() !== ''): ?>
+        const infoWindow = new google.maps.InfoWindow({content: "<?= $escaper->escapeJs($block->getInfoWindow()) ?>"});
+        marker.addListener("click", function () {
+            infoWindow.open({anchor: marker, map, shouldFocus: false});
+        });
+        <?php endif; ?>
+    });
+</script>
+<?php $hyvaCsp->registerInlineScript() ?>
